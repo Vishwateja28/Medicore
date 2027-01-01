@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Routes, Route, Navigate, NavLink, useNavigate } from "react-router-dom";
+import { Routes, Route, Navigate, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Activity, CalendarDays, ChartNoAxesCombined, ClipboardList, LayoutDashboard,
   LogOut, Menu, Plus, Search, Stethoscope, Users, FileDown, Pencil, Trash2,
-  X, HeartPulse, UserRound, Clock3
+  X, UserRound, Clock3
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 import api from "./api";
@@ -30,7 +30,17 @@ function Login({ onLogin }) {
   }
   return <div className="min-h-screen grid place-items-center bg-gradient-to-br from-blue-50 via-white to-cyan-50 p-4">
     <form onSubmit={submit} className="w-full max-w-md rounded-3xl border border-slate-100 bg-white p-8 shadow-xl shadow-blue-100/50">
-      <div className="mb-7 flex items-center gap-3"><div className="rounded-2xl bg-blue-600 p-3 text-white"><HeartPulse/></div><div><h1 className="text-xl font-bold">MediCore</h1><p className="text-xs text-slate-500">Patient management portal</p></div></div>
+      <div className="mb-7 flex items-center gap-3">
+  <img
+    src="/medicore-logo.png"
+    alt="MediCore logo"
+    className="h-14 w-14 shrink-0 rounded-2xl object-contain"
+  />
+  <div>
+    <h1 className="text-xl font-bold text-slate-900">MediCore</h1>
+    <p className="text-xs text-slate-500">Patient management portal</p>
+  </div>
+</div>
       <h2 className="text-2xl font-bold">Welcome back</h2><p className="mb-6 mt-1 text-sm text-slate-500">Sign in to manage your clinic.</p>
       {error && <p className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       <label className="mb-1 block text-sm font-medium">Email</label><input className={`${inputClass} mb-4`} type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="admin@clinic.com" required/>
@@ -47,15 +57,72 @@ function Shell({ user, onLogout, children }) {
     ["/patients", "Patients", Users],
     ["/appointments", "Appointments", CalendarDays],
   ];
+  const location = useLocation();
+const activeIndex = Math.max(
+  0,
+  links.findIndex(([to]) =>
+    to === "/" ? location.pathname === "/" : location.pathname.startsWith(to)
+  )
+);
+const currentPage = links[activeIndex]?.[1] || "Overview";
   return <div className="min-h-screen bg-[#f6f8fc]">
     <aside className={cls("fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-slate-200 bg-white transition-transform lg:translate-x-0", open ? "translate-x-0" : "-translate-x-full")}>
-      <div className="flex h-20 items-center gap-3 border-b border-slate-100 px-6"><div className="rounded-xl bg-blue-600 p-2.5 text-white"><HeartPulse size={22}/></div><div><div className="font-bold tracking-tight">MediCore</div><div className="text-[11px] text-slate-400">HEALTHCARE MANAGEMENT</div></div></div>
-      <div className="px-4 pt-7 text-[10px] font-bold uppercase tracking-[.16em] text-slate-400">Workspace</div>
-      <nav className="mt-3 space-y-1 px-3">{links.map(([to,label,Icon])=><NavLink key={to} to={to} end={to==="/"} onClick={()=>setOpen(false)} className={({isActive})=>cls("flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium",isActive?"bg-blue-50 text-blue-700":"text-slate-500 hover:bg-slate-50 hover:text-slate-900")}><Icon size={18}/>{label}</NavLink>)}</nav>
-      <div className="mt-auto border-t border-slate-100 p-4"><div className="mb-3 flex items-center gap-3 rounded-xl bg-slate-50 p-3"><div className="grid h-9 w-9 place-items-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">{user?.full_name?.[0]?.toUpperCase() || "A"}</div><div className="min-w-0"><p className="truncate text-sm font-semibold">{user?.full_name}</p><p className="text-xs text-slate-400">{user?.role || "Administrator"}</p></div></div><button onClick={onLogout} className="flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm text-slate-500 hover:bg-red-50 hover:text-red-600"><LogOut size={17}/>Sign out</button></div>
+<div className="flex h-20 items-center gap-3 border-b border-slate-100 px-5">
+  <img
+    src="/medicore-logo.png"
+    alt="MediCore logo"
+    className="h-14 w-14 shrink-0 rounded-xl object-contain"
+  />
+  <div>
+    <div className="font-bold tracking-tight text-slate-900">MediCore</div>
+    <div className="text-[11px] text-slate-400">HEALTHCARE MANAGEMENT</div>
+  </div>
+</div>
+      <div className="px-5 pt-5 text-[10px] font-bold uppercase tracking-[.16em] text-slate-400">
+  Workspace
+</div>
+<nav className="relative mt-2 px-3">
+  {/* Sliding blue highlight */}
+  <div
+    aria-hidden="true"
+    className="pointer-events-none absolute left-3 right-3 top-0 h-11 rounded-xl bg-blue-50 shadow-sm ring-1 ring-blue-100 transition-transform duration-300 ease-out"
+    style={{ transform: `translateY(${activeIndex * 48}px)` }}
+  />
+  <div className="relative space-y-1">
+    {links.map(([to, label, Icon]) => (
+      <NavLink
+        key={to}
+        to={to}
+        end={to === "/"}
+        onClick={() => setOpen(false)}
+        className={({ isActive }) =>
+          cls(
+            "flex h-11 items-center gap-3 rounded-xl px-4 text-sm font-medium transition-colors duration-200",
+            isActive
+              ? "text-blue-700"
+              : "text-slate-600 hover:text-slate-900"
+          )
+        }
+      >
+        <Icon size={18} />
+        <span>{label}</span>
+      </NavLink>
+    ))}
+  </div>
+</nav>
+      <div className="mt-auto border-t border-slate-100 p-4"><div className="mb-3 flex items-center gap-3 rounded-xl bg-slate-50 p-3"><div className="grid h-9 w-9 place-items-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">{user?.full_name?.[0]?.toUpperCase() || "A"}</div><div className="min-w-0"><p className="truncate text-sm font-semibold">{user?.full_name}</p><p className="text-xs text-slate-400">{user?.role || "Administrator"}</p></div></div><button
+  onClick={onLogout}
+  className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm font-medium text-sky-700 shadow-sm transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+>
+  <LogOut size={17} />
+  <span>Sign out</span>
+</button></div>
     </aside>
     {open && <button aria-label="Close navigation" className="fixed inset-0 z-20 bg-slate-900/30 lg:hidden" onClick={()=>setOpen(false)}/>}
-    <div className="lg:pl-64"><header className="sticky top-0 z-10 flex h-20 items-center justify-between border-b border-slate-200/70 bg-white/90 px-5 backdrop-blur md:px-9"><div className="flex items-center gap-3"><button className="text-slate-600 lg:hidden" onClick={()=>setOpen(true)}><Menu/></button><div><p className="text-sm font-semibold text-slate-800">Clinic workspace</p><p className="text-xs text-slate-400">Patient care overview</p></div></div><div className="flex items-center gap-2 rounded-full border border-slate-200 px-3 py-2 text-xs text-slate-500"><span className="h-2 w-2 rounded-full bg-emerald-500"/> System online</div></header><main className="mx-auto max-w-[1500px] p-5 md:p-9">{children}</main></div>
+    <div className="lg:pl-64"><header className="sticky top-0 z-10 flex h-20 items-center justify-between border-b border-slate-200/70 bg-white/90 px-5 backdrop-blur md:px-9"><div className="flex items-center gap-3"><button className="text-slate-600 lg:hidden" onClick={()=>setOpen(true)}><Menu/></button><div>
+  <p className="text-sm font-semibold text-slate-800">{currentPage}</p>
+  <p className="text-xs text-slate-400">MediCore clinic workspace</p>
+</div></div><div className="flex items-center gap-2 rounded-full border border-slate-200 px-3 py-2 text-xs text-slate-500"><span className="h-2 w-2 rounded-full bg-emerald-500"/> System online</div></header><main className="mx-auto max-w-[1500px] p-5 md:p-9">{children}</main></div>
   </div>;
 }
 
