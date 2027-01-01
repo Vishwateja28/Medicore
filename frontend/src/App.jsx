@@ -85,7 +85,7 @@ const currentPage = links[activeIndex]?.[1] || "Overview";
   {/* Sliding blue highlight */}
   <div
     aria-hidden="true"
-    className="pointer-events-none absolute left-3 right-3 top-0 h-11 rounded-xl bg-blue-50 shadow-sm ring-1 ring-blue-100 transition-transform duration-300 ease-out"
+    className="pointer-events-none absolute left-3 right-3 top-0 h-11 rounded-xl bg-blue-100 shadow-sm ring-1 ring-blue-100 transition-transform duration-300 ease-out"
     style={{ transform: `translateY(${activeIndex * 48}px)` }}
   />
   <div className="relative space-y-1">
