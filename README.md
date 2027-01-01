@@ -1,3 +1,8 @@
+<img width="1906" height="970" alt="image" src="https://github.com/user-attachments/assets/35fff2d6-4f74-4160-a801-6a3c7ff6dd43" />
+
+#Live link
+https://medicore.t-vishwateja3.workers.dev/
+
 # MediCore — Patient Management System
 
 A learning/portfolio full-stack application built with FastAPI, PostgreSQL, SQLAlchemy, React, Tailwind CSS, JWT authentication, appointments, dashboard analytics and PDF reports.
